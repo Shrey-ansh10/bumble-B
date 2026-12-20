@@ -47,7 +47,7 @@ Let's say you build a web application using Python. You have two separate compon
 1. **Web server:** Receives raw HTTP requests from clients over the network and sends back HTTP responses.
 2. **Web application:** Contains your business logic, processes requests, and generates responses.
 
-![WSGI Request-Response Flow](image.png)
+![WSGI Request-Response Flow](images/image.png)
 
 Now, here's the problem WSGI solves.
 
@@ -243,7 +243,7 @@ The server takes care of transmitting the response to the client.
 
 Here's the complete picture
 
-![alt text](image-1.png)
+![WSGI Framework Lifecycle](images/image-1.png)
 
 More precisely, our framework does two separate things:
 - Calls 'start_response()' to provide the status and headers.

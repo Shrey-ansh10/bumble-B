@@ -116,3 +116,13 @@ def mock_start_response(status, headers):
 # Simulate the Web Server calling our Framework's WSGI entry point:
 body = WSGI_INTERFACE(http_request, mock_start_response)
 print("Server received body   :", body, '\n')
+
+
+
+
+from wsgiref import simple_server
+
+# make_server() only CREATES the server object — you must call .serve_forever() to start listening!
+with simple_server.make_server("localhost", 8000, WSGI_INTERFACE) as server:
+    print("Serving on http://localhost:8000/user (Press Ctrl+C to stop)")
+    server.serve_forever()
