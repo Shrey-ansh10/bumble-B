@@ -1,4 +1,4 @@
-import json
+
 
 # Defining response structure every user can use - Provides consistency and standard
 class Response:
