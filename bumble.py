@@ -1,3 +1,4 @@
+from email.errors import FirstHeaderLineIsContinuationDefect
 from multiprocessing.sharedctypes import Value
 from importlib.util import _incompatible_extension_module_restrictions
 import json
@@ -9,6 +10,7 @@ class Bumbel:
     def __init__(self, middlewares=[]) -> None:
         self.routes = dict() # create a dict to store all the routes
         self.middlewares = middlewares
+        self.route_specific_middlewares = dict()
 
     # the function that server will always call and interact with
     def __call__(self, environ, start_response):
@@ -46,6 +48,16 @@ class Bumbel:
         if matched_path is not None:
             if request_method in self.routes[matched_path]:
                 if self.routes[matched_path][request_method] is not None:
+                    
+                    # before executing any route we execute all the middlewares on that route
+                    route_middleware_list = self.route_specific_middlewares[matched_path][request_method]
+                    
+                    for mw in route_middleware_list:
+                        if isinstance(mw, types.FunctionType):
+                            mw(environ)
+                        else:
+                            raise ValueError("Pass only function as middleware.")
+
                     handler = self.routes[matched_path][request_method]
                     handler(environ, response, **path_params)
             else:
@@ -59,23 +71,41 @@ class Bumbel:
         return [response_body] # finally return the response body bytes to the server
 
     
-    def router(self, path, handler, method_name):
+    def router(self, path, handler, method_name, route_middlewares):
         path_name = path or f"/{handler.__name__}"
 
         if path_name not in self.routes:
             self.routes[path_name] = {}
 
         self.routes[path_name][method_name] = handler
+
+        # MIDDLEWARE
+        # {
+        #   'users' : { 
+        #               'GET': [middleware_1, middleware_2]
+        #               'POST' : [middleware_A, middleware_B, middleware_C]
+        #              }
+        #   'user/{id}' : {
+        #                   'GET' : [middleware]
+        #                 }
+        # 
+        # }
+        
+        if path_name not in self.route_specific_middlewares:
+            self.route_specific_middlewares[path_name] = {}
+
+        self.route_specific_middlewares[path_name][method_name] = route_middlewares
+        
         return handler
 
     # The above router will be used to create routes
 
-    def get(self, path=None):
+    def get(self, path=None, middlewares=[]):
         def wrapper(route_handler):
-            self.router(path, route_handler, 'GET')
+            self.router(path, route_handler, 'GET', middlewares)
         return wrapper
 
-    def post(self, path=None):
+    def post(self, path=None, middlewares=[]):
         def wrapper(route_handler):
-            self.router(path, route_handler, 'POST')
+            self.router(path, route_handler, 'POST', middlewares)
         return wrapper
