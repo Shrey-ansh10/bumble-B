@@ -1,7 +1,10 @@
 from bumble import Bumbel
 from response import Response
 
-bumble = Bumbel()
+def global_middleware(request):
+    print("This is a Global middleware")
+
+bumble = Bumbel(middlewares=[global_middleware])
 
 @bumble.get('/') # this is route decorator
 def get_user(req, res): # this is the route handler fun
