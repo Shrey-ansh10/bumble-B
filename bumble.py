@@ -1,10 +1,10 @@
-from email.errors import FirstHeaderLineIsContinuationDefect
-from multiprocessing.sharedctypes import Value
-from importlib.util import _incompatible_extension_module_restrictions
+import inspect
 import json
 from response import Response
 from parse import parse
 import types
+
+SUPPORTED_REQ_METHODS = {'GET', 'POST', 'PUT', 'DELETE', 'PATCH'}
 
 class Bumbel:
     def __init__(self, middlewares=[]) -> None:
@@ -36,12 +36,12 @@ class Bumbel:
         else:
             for path in self.routes: 
                 match = parse(path, incoming_path)
-                print(match)
+                # print(match)
                 
                 if match is not None:
                     matched_path = path
                     path_params = match.named
-                    print(path_params)
+                    # print(path_params)
                     break
 
 
@@ -109,3 +109,28 @@ class Bumbel:
         def wrapper(route_handler):
             self.router(path, route_handler, 'POST', middlewares)
         return wrapper
+
+
+    # following function will be used for class based routing
+    def route(self, path=None, middlewares=[]):
+        def wrapper(handler): # handler is a class over here
+            if isinstance(handler, type):
+                # As handler is a class, we will need all the functions of this class
+                # So we can collect all the function of that class
+                # And then filter the default function with dunder, from the user defined functions
+                class_members = inspect.getmembers(
+                                    handler, # first param is the handler(a class)
+                                    lambda x : inspect.isfunction(x) and # second param is the filter
+                                                not (x.__name__.startswith("__") and x.__name__.endswith("__")) and
+                                                x.__name__.upper() in SUPPORTED_REQ_METHODS
+                                )
+                # print(class_members)
+
+                # now we loop over the class_members
+                for fn_name, fn_handler in class_members:
+                    self.router(path or f"/{handler.__name__}", fn_handler, fn_name.upper(), middlewares)
+
+            else:
+                raise ValueError("Route can only be used for classes.") 
+        return wrapper
+        
