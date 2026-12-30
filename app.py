@@ -31,7 +31,8 @@ def get_user(req, res, id):
 @bumble.route("/users", middlewares=[])
 class User:
     def get(req, res): # make sure to comment out other route above
-        res.send("200 OK", {"content": "You've hit the endpoint made via class based routing."})
+        # res.send("200 OK", {"content": "You've hit the endpoint made via class based routing."})
+        res.render("index", {"name" : "Awesome", "message" : "This is a template rendered by the BUMBLE-B. It's a very new python framework for building backend application. \nIt's currently in it's very early stage. Still we hope you like it."})
 
     def post(req, res):
         res.send("200 OK", {"content": "You have sent a POST Request to route created using class based routing."}) 
