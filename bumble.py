@@ -70,7 +70,14 @@ class Bumbel:
             
         start_response(response.response_status_code, response.header)
         
-        response_body = json.dumps(response.body).encode('utf-8')
+        # after the template engine, check if content is html or json before returning
+        if isinstance(response.body, bytes):
+            response_body = response.body
+        elif isinstance(response.body, str):
+            response_body = response.body.encode("utf-8")
+        else:
+            response_body = json.dumps(response.body).encode('utf-8')
+        
         return [response_body] # finally return the response body bytes to the server
 
     
