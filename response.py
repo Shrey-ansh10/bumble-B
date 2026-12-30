@@ -2,7 +2,7 @@
 
 # Defining response structure every user can use - Provides consistency and standard
 class Response:
-    def __init__(self, response_status_code: str = "404 NOT FOUND", header: list | None = None, body: dict = dict) -> None:
+    def __init__(self, response_status_code: str = "404 NOT FOUND", header: list | None = None, body: dict | None = None) -> None:
         self.response_status_code = response_status_code
         self.header = header if header is not None else []
         self.body = body if body is not None else {"error":"404 Not found"}
