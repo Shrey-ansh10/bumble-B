@@ -3,6 +3,7 @@ import json
 from response import Response
 from parse import parse
 import types
+from request import Request
 
 SUPPORTED_REQ_METHODS = {'GET', 'POST', 'PUT', 'DELETE', 'PATCH'}
 
@@ -14,14 +15,16 @@ class Bumbel:
 
     # the function that server will always call and interact with
     def __call__(self, environ, start_response):
+        request = Request(environ)
+
         for middleware in self.middlewares:
             if isinstance(middleware, types.FunctionType):
-                middleware(environ)
+                middleware(request)
             else:
                 raise ValueError("Middleware should be a function")
 
-        request_method = environ["REQUEST_METHOD"] # GET
-        incoming_path = environ["PATH_INFO"] # url client hit on
+        request_method = request.request_method #environ["REQUEST_METHOD"] # GET
+        incoming_path = request.path_info   #environ["PATH_INFO"] # url client hit on
         
         response = Response() # response object, this has a clearly defined structute
 
@@ -54,12 +57,12 @@ class Bumbel:
                     
                     for mw in route_middleware_list:
                         if isinstance(mw, types.FunctionType):
-                            mw(environ)
+                            mw(request)
                         else:
                             raise ValueError("Pass only function as middleware.")
 
                     handler = self.routes[matched_path][request_method]
-                    handler(environ, response, **path_params)
+                    handler(request, response, **path_params)
             else:
                 response.send("405 METHOD NOT ALLOWED", {"error": f"{request_method} not allowed on {incoming_path}"})
         else:
